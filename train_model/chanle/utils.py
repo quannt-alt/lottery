@@ -3,7 +3,8 @@ Utility functions for Even/Odd Prediction System
 """
 import logging
 import json
-from datetime import datetime
+import datetime
+from datetime import datetime as dt
 from pathlib import Path
 from typing import Dict, Any
 import config
@@ -40,6 +41,14 @@ def setup_logging(name: str, log_file: str = None) -> logging.Logger:
     return logger
 
 
+class DateTimeEncoder(json.JSONEncoder):
+    """Custom JSON encoder for datetime objects"""
+    def default(self, obj):
+        if isinstance(obj, (datetime.date, datetime)):
+            return obj.isoformat()
+        return super().default(obj)
+
+
 def save_json(data: Dict[str, Any], filepath: Path) -> None:
     """
     Save data to JSON file
@@ -49,7 +58,7 @@ def save_json(data: Dict[str, Any], filepath: Path) -> None:
         filepath: Output file path
     """
     with open(filepath, 'w', encoding='utf-8') as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+        json.dump(data, f, indent=2, ensure_ascii=False, cls=DateTimeEncoder)
 
 
 def load_json(filepath: Path) -> Dict[str, Any]:
@@ -116,8 +125,8 @@ def format_date(date_str: str) -> str:
     Returns:
         Formatted date string (e.g., "2026-01-14")
     """
-    dt = datetime.fromisoformat(date_str.replace('T00:00:00.000', ''))
-    return dt.strftime('%Y-%m-%d')
+    date_obj = dt.fromisoformat(date_str.replace('T00:00:00.000', ''))
+    return date_obj.strftime('%Y-%m-%d')
 
 
 def print_metrics(metrics: Dict[str, float], title: str = "Metrics") -> None:
